@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+ <style>
+    /* ---------------------------------------------------- */
+    /* 새로운 디자인 스타일 (Material / Flat Design 기반) */
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 10px;
+      background-color: #eef2f5; /* 밝은 배경색 */
+      color: #333;
+    }
+    .container {
+      max-width: 650px; /* 약간 확장 */
+      margin: 20px auto;
+      background: white;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* 부드러운 그림자 */
+      border-radius: 12px;
+    }
+    h2 {
+      text-align: center;
+      color: #1a73e8; /* 구글 브랜드 색상 */
+      margin-bottom: 25px;
+      font-weight: 500;
+    }
+    .section {
+      margin-bottom: 25px;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background-color: #ffffff;
+      transition: box-shadow 0.3s;
+    }
+    .section:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* 호버 효과 */
+    }
+    .section-header {
+        font-weight: 600;
+        color: #1a73e8;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e0e0e0;
+        font-size: 1.1em;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 500;
+      color: #5f6368;
+      font-size: 0.9em;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1em;
+      transition: border-color 0.3s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+        border-color: #1a73e8;
+        outline: none; /* 기본 포커스 스타일 제거 */
+        box-shadow: 0 0 0 1px #1a73e8;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    button {
+      background-color: #1a73e8;
+      color: white;
+      padding: 12px 20px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      font-weight: 500;
+      transition: background-color 0.3s, opacity 0.3s;
+    }
+    button:hover:not(:disabled) {
+      background-color: #1764cc;
+    }
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    #message {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+    .success {
+        background-color: #e6f4ea; /* 연한 녹색 배경 */
+        color: #1e854a; /* 진한 녹색 텍스트 */
+        border: 1px solid #c8e6c9;
+    }
+    .error {
+        background-color: #fce8e6; /* 연한 빨간색 배경 */
+        color: #d93025; /* 진한 빨간색 텍스트 */
+        border: 1px solid #f9bdbb;
+    }
+    /* 드롭다운/직접 입력 전환 및 입력 그룹 스타일 */
+    .input-group {
+        padding-top: 15px;
+    }
+    #manualInputFields {
+        display: none;
+        border-top: 1px dashed #e0e0e0; /* 점선 구분 */
+    }
+    #obs_info {
+        background-color: #f7f9fa; /* 읽기 전용 필드 배경 */
+        color: #616161;
+        font-weight: 500;
+    }
+    /* ---------------------------------------------------- */
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>학생 관찰 기록장</h2>
+  <div id="message"></div>
+
+  <div class="section">
+    <div class="section-header">학생 등록/정보</div>
+    
+    <label for="registerType">학생 선택 방식:</label>
+    <select id="registerType" onchange="toggleStudentInput()">
+        <option value="select">등록된 학생 선택</option>
+        <option value="manual">새 학생 정보 직접 입력</option>
+    </select>
+
+    <div id="dropdownSelectionField">
+        <label for="studentDropdown">등록된 학생 선택:</label>
+        <select id="studentDropdown" onchange="prefillObservationFields(this)"></select>
+    </div>
+
+    <div id="manualInputFields" class="input-group">
+        <label for="reg_grade">학년:</label>
+        <input type="number" id="reg_grade" placeholder="예: 1" min="1">
+        
+        <label for="reg_class">반:</label>
+        <input type="number" id="reg_class" placeholder="예: 3" min="1">
+        
+        <label for="reg_number">번호:</label>
+        <input type="number" id="reg_number" placeholder="예: 15" min="1">
+        
+        <label for="reg_name">이름:</label>
+        <input type="text" id="reg_name" placeholder="예: 홍길동">
+        
+        <button onclick="handleRegisterStudent()">학생 등록</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">관찰 기록 입력</div>
+    
+    <div class="input-group">
+        <label for="obs_info">기록 대상:</label>
+        <input type="text" id="obs_info" readonly value="학생을 선택하거나 등록해주세요.">
+        
+        <input type="hidden" id="obs_grade">
+        <input type="hidden" id="obs_class">
+        <input type="hidden" id="obs_number">
+        <input type="hidden" id="obs_name">
+    </div>
+
+    <label for="observationText">관찰 기록 (F1):</label>
+    <textarea id="observationText" placeholder="학생에 대한 관찰 내용을 자세히 입력하세요."></textarea>
+    
+    <button onclick="handleSubmitObservation()">관찰 기록 저장</button>
+  </div>
+
+</div>
+
+<script>
+  // Apps Script의 클라이언트 API를 사용하기 위한 별칭 설정
+  const gs = google.script.run;
+  
+  // 현재 등록된 학생 목록 (캐시)
+  let studentDataCache = [];
+
+  /**
+   * 페이지 로드 시 학생 목록을 불러옵니다.
+   */
+  window.onload = function() {
+    loadStudentList();
+  };
+  
+  /**
+   * Apps Script 서버 함수를 호출하여 학생 목록을 가져오고 드롭다운을 채웁니다.
+   */
+  function loadStudentList() {
+    gs.withSuccessHandler(populateStudentDropdown)
+      .withFailureHandler(showError)
+      .getStudentList();
+  }
+
+  /**
+   * 서버에서 받은 학생 데이터를 드롭다운 메뉴에 채웁니다.
+   * @param {Array<Array<string>>} studentList - [[학년, 반, 번호, 이름], ...]
+   */
+  function populateStudentDropdown(studentList) {
+    const dropdown = document.getElementById('studentDropdown');
+    dropdown.innerHTML = '<option value="">-- 학생 선택 --</option>'; // 초기화
+    studentDataCache = studentList; // 캐시 저장
+
+    studentList.forEach(student => {
+      // student: [학년, 반, 번호, 이름]
+      const [grade, classNum, number, name] = student;
+      const option = document.createElement('option');
+      option.value = `${grade}_${classNum}_${number}_${name}`; // 값은 통합하여 저장
+      option.text = `${grade}학년 ${classNum}반 ${number}번 ${name}`;
+      
+      // 사용자 지정 데이터 속성에 실제 데이터를 저장합니다.
+      option.dataset.grade = grade;
+      option.dataset.class = classNum;
+      option.dataset.number = number;
+      option.dataset.name = name;
+      
+      dropdown.appendChild(option);
+    });
+    
+    // 드롭다운이 채워진 후, 첫 번째 학생 정보를 관찰 기록 필드에 미리 채웁니다.
+    if (studentList.length > 0) {
+        prefillObservationFields(dropdown);
+    }
+  }
+  
+  /**
+   * 학생 선택 방식(드롭다운/직접 입력)에 따라 UI를 전환합니다.
+   */
+  function toggleStudentInput() {
+    const type = document.getElementById('registerType').value;
+    const dropdownDiv = document.getElementById('dropdownSelectionField');
+    const manualDiv = document.getElementById('manualInputFields');
+    
+    if (type === 'manual') {
+      dropdownDiv.style.display = 'none';
+      manualDiv.style.display = 'block';
+      clearManualFields(); // 입력 필드 초기화
+      // 관찰 기록 대상을 '직접 입력' 모드로 전환
+      document.getElementById('obs_info').value = "새로운 학생 정보 입력 대기 중...";
+    } else { // 'select'
+      dropdownDiv.style.display = 'block';
+      manualDiv.style.display = 'none';
+      
+      // 드롭다운의 현재 선택값으로 관찰 기록 필드 다시 채우기
+      const dropdown = document.getElementById('studentDropdown');
+      prefillObservationFields(dropdown);
+    }
+  }
+
+  /**
+   * 드롭다운 선택 시 관찰 기록 필드에 학생 정보를 채웁니다.
+   * @param {HTMLSelectElement} selectElement - 드롭다운 선택 요소
+   */
+  function prefillObservationFields(selectElement) {
+    const selectedOption = selectElement.options[selectElement.selectedIndex];
+    
+    if (selectedOption && selectedOption.value) {
+        const grade = selectedOption.dataset.grade;
+        const classNum = selectedOption.dataset.class;
+        const number = selectedOption.dataset.number;
+        const name = selectedOption.dataset.name;
+        
+        // 관찰 기록 입력 필드에 정보를 설정합니다.
+        document.getElementById('obs_info').value = `${grade}학년 ${classNum}반 ${number}번 ${name}`;
+        
+        document.getElementById('obs_grade').value = grade;
+        document.getElementById('obs_class').value = classNum;
+        document.getElementById('obs_number').value = number;
+        document.getElementById('obs_name').value = name;
+    } else {
+        // '학생 선택' 옵션을 선택했을 때
+        document.getElementById('obs_info').value = "학생을 선택해주세요.";
+        
+        document.getElementById('obs_grade').value = "";
+        document.getElementById('obs_class').value = "";
+        document.getElementById('obs_number').value = "";
+        document.getElementById('obs_name').value = "";
+    }
+  }
+  
+  /**
+   * 새 학생 정보를 서버로 전송하여 등록합니다.
+   */
+  function handleRegisterStudent() {
+    const grade = document.getElementById('reg_grade').value.trim();
+    const classNum = document.getElementById('reg_class').value.trim();
+    const number = document.getElementById('reg_number').value.trim();
+    const name = document.getElementById('reg_name').value.trim();
+    
+    if (!grade || !classNum || !number || !name) {
+        showError(new Error("학년, 반, 번호, 이름을 모두 입력해야 합니다."));
+        return;
+    }
+    
+    // UI 비활성화 (로딩 표시)
+    document.querySelector('button').disabled = true;
+
+    const studentData = { grade, class: classNum, number, name };
+    
+    // 서버 함수 호출
+    gs.withSuccessHandler(function(response) {
+        showMessage(response.message, 'success');
+        clearManualFields();
+        loadStudentList(); // 등록 후 드롭다운 목록 새로고침
+        document.querySelector('button').disabled = false;
+        
+        // 등록 후, 드롭다운 선택 모드로 전환하고 방금 등록한 학생을 선택
+        document.getElementById('registerType').value = 'select';
+        toggleStudentInput();
+    })
+    .withFailureHandler(function(error) {
+        showError(error);
+        document.querySelector('button').disabled = false;
+    })
+    .registerStudent(studentData);
+  }
+
+  /**
+   * 관찰 기록을 서버로 전송하여 저장합니다.
+   */
+  function handleSubmitObservation() {
+    const grade = document.getElementById('obs_grade').value;
+    const classNum = document.getElementById('obs_class').value;
+    const number = document.getElementById('obs_number').value;
+    const name = document.getElementById('obs_name').value;
+    const observation = document.getElementById('observationText').value.trim();
+    
+    if (!grade || !classNum || !number || !name) {
+        showError(new Error("관찰 기록을 저장할 학생을 먼저 선택하거나 등록해야 합니다."));
+        return;
+    }
+
+    if (!observation) {
+        showError(new Error("관찰 기록 내용을 입력해주세요."));
+        return;
+    }
+    
+    // UI 비활성화 (로딩 표시)
+    document.querySelectorAll('button')[1].disabled = true;
+
+    const recordData = { grade, class: classNum, number, name, observation };
+    
+    // 서버 함수 호출
+    gs.withSuccessHandler(function(response) {
+        showMessage(response.message, 'success');
+        document.getElementById('observationText').value = ""; // 입력 필드 초기화
+        document.querySelectorAll('button')[1].disabled = false;
+    })
+    .withFailureHandler(function(error) {
+        showError(error);
+        document.querySelectorAll('button')[1].disabled = false;
+    })
+    .submitObservation(recordData);
+  }
+  
+  /**
+   * 직접 입력 필드의 내용을 초기화합니다.
+   */
+  function clearManualFields() {
+    document.getElementById('reg_grade').value = "";
+    document.getElementById('reg_class').value = "";
+    document.getElementById('reg_number').value = "";
+    document.getElementById('reg_name').value = "";
+  }
+
+  /**
+   * 성공 메시지를 사용자에게 보여줍니다.
+   * @param {string} message - 표시할 메시지
+   * @param {string} type - 'success' 또는 'error'
+   */
+  function showMessage(message, type) {
+    const msgEl = document.getElementById('message');
+    msgEl.textContent = message;
+    msgEl.className = type === 'success' ? 'success' : 'error';
+    msgEl.style.display = 'block';
+    setTimeout(() => { msgEl.style.display = 'none'; }, 5000); // 5초 후 사라짐
+  }
+
+  /**
+   * 에러 메시지를 사용자에게 보여줍니다.
+   * @param {Error} error - 에러 객체
+   */
+  function showError(error) {
+    console.error(error);
+    showMessage(`오류 발생: ${error.message || error}`, 'error');
+  }
+</script>
+</body>
+</html>
